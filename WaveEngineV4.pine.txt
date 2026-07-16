@@ -1,0 +1,91 @@
+//@version=6
+indicator("Wave Engine V3 - Part 1", overlay = true, max_labels_count = 500)
+
+//====================================================
+// INPUTS
+//====================================================
+
+showZone = input.bool(true, "Show Zone")
+zoneColor = input.color(color.orange, "Zone Color")
+
+//====================================================
+// VARIABLES
+//====================================================
+
+var float candidateHigh = na
+var float candidateLow  = na
+
+var int candidateBar = na
+
+var bool buildingHigh = true
+
+var line zoneLine = na
+
+//====================================================
+// UPDATE CANDIDATE HIGH
+//====================================================
+
+if buildingHigh
+
+    if na(candidateHigh)
+
+        candidateHigh := high
+        candidateLow := low
+        candidateBar := bar_index
+
+    else
+
+        if high >= candidateHigh
+
+            candidateHigh := high
+            candidateLow := low
+            candidateBar := bar_index
+
+//====================================================
+// DRAW ZONE
+//====================================================
+
+if showZone and not na(candidateBar)
+
+    line.delete(zoneLine)
+
+    zoneLine := line.new(
+         candidateBar,
+         candidateLow,
+         bar_index,
+         candidateLow,
+         extend = extend.none,
+         color = zoneColor,
+         width = 2)
+
+//====================================================
+// WAVE FINISHED
+//====================================================
+
+waveFinished = buildingHigh and close < candidateLow
+
+if waveFinished
+
+    label.new(
+         candidateBar,
+         candidateHigh,
+         "Wave End",
+         style = label.style_label_down,
+         color = color.red,
+         textcolor = color.white)
+
+    buildingHigh := false
+
+//====================================================
+// START NEXT WAVE
+//====================================================
+
+if not buildingHigh
+
+    if high > candidateHigh
+
+        buildingHigh := true
+
+        candidateHigh := high
+        candidateLow := low
+        candidateBar := bar_index
