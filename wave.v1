@@ -1,0 +1,126 @@
+//@version=6
+indicator("Wave Engine V4 - Module 01 Core Swing", overlay=true, max_labels_count=500)
+
+//====================================================
+// INPUTS
+//====================================================
+
+groupSwing = "Swing Settings"
+
+leftBars  = input.int(3, "Pivot Left Bars", minval=1, group=groupSwing)
+rightBars = input.int(3, "Pivot Right Bars", minval=1, group=groupSwing)
+
+showSwing = input.bool(true, "Show Swing Points", group=groupSwing)
+showDebug = input.bool(true, "Debug Mode", group=groupSwing)
+
+
+//====================================================
+// PIVOT ENGINE
+//====================================================
+
+pivotHigh = ta.pivothigh(
+     high,
+     leftBars,
+     rightBars)
+
+pivotLow = ta.pivotlow(
+     low,
+     leftBars,
+     rightBars)
+
+
+//====================================================
+// STORAGE
+//====================================================
+
+var float lastSwingHigh = na
+var float lastSwingLow  = na
+
+var int lastHighBar = na
+var int lastLowBar  = na
+
+
+//====================================================
+// UPDATE SWINGS
+//====================================================
+
+if not na(pivotHigh)
+
+    lastSwingHigh := pivotHigh
+    lastHighBar := bar_index - rightBars
+
+
+if not na(pivotLow)
+
+    lastSwingLow := pivotLow
+    lastLowBar := bar_index - rightBars
+
+
+//====================================================
+// DRAW SWINGS
+//====================================================
+
+if showSwing
+
+    if not na(pivotHigh)
+
+        label.new(
+             bar_index - rightBars,
+             pivotHigh,
+             "SH",
+             style = label.style_label_down,
+             color = color.red,
+             textcolor = color.white,
+             size = size.tiny)
+
+
+    if not na(pivotLow)
+
+        label.new(
+             bar_index - rightBars,
+             pivotLow,
+             "SL",
+             style = label.style_label_up,
+             color = color.green,
+             textcolor = color.white,
+             size = size.tiny)
+
+
+//====================================================
+// DEBUG
+//====================================================
+
+plotshape(
+     showDebug and not na(pivotHigh),
+     title="Pivot High Detected",
+     style=shape.triangledown,
+     location=location.abovebar,
+     color=color.red,
+     size=size.tiny)
+
+
+plotshape(
+     showDebug and not na(pivotLow),
+     title="Pivot Low Detected",
+     style=shape.triangleup,
+     location=location.belowbar,
+     color=color.green,
+     size=size.tiny)
+
+
+//====================================================
+// DATA OUTPUT (FOR NEXT MODULES)
+//====================================================
+
+plot(
+     lastSwingHigh,
+     title="Last Swing High",
+     color=color.red,
+     style=plot.style_linebr)
+
+
+plot(
+     lastSwingLow,
+     title="Last Swing Low",
+     color=color.green,
+     style=plot.style_linebr)
